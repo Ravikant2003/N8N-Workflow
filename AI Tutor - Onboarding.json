@@ -1,0 +1,329 @@
+{
+  "name": "AI Tutor - Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('START: Receive User Profile').item.json.body.userId }}",
+              "value2": "={{ $json.userId }}"
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "name": "IF: User Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        128
+      ],
+      "id": "0946a07c-8003-4d29-b6db-0f0e7e74696d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "END: Respond to User",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        160
+      ],
+      "id": "65cd23ab-e2a4-4a2e-bdfb-56e81decf414"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Set Success Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        160
+      ],
+      "id": "a3ec287a-0eca-41c5-bd44-18d9399dc4d0"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo",
+          "mode": "list",
+          "cachedResultName": "Language Translation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit#gid=0"
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "userId",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.userId }}"
+            },
+            {
+              "fieldId": "nativeLanguage",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.nativeLanguage }}"
+            },
+            {
+              "fieldId": "targetLanguage",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.targetLanguage }}"
+            },
+            {
+              "fieldId": "topic",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.topic }}"
+            },
+            {
+              "fieldId": "aiMood",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.aiMood }}"
+            },
+            {
+              "fieldId": "skillLevel",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.skillLevel }}"
+            },
+            {
+              "fieldId": "lastUpdated"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "DB: Create New User Profile",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -608,
+        256
+      ],
+      "id": "0d321f8a-e6bd-4f9d-8beb-f6cd91adb5a7",
+      "credentials": {
+        "googleApi": {
+          "id": "lPK9f2Rnh0I0aAYm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo",
+          "mode": "list",
+          "cachedResultName": "Language Translation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit#gid=0"
+        },
+        "columnToMatchOn": "userId",
+        "valueToMatchOn": "={{ $('START: Receive User Profile').item.json.body.userId }}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "nativeLanguage",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.nativeLanguage }}"
+            },
+            {
+              "column": "targetLanguage",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.targetLanguage }}"
+            },
+            {
+              "column": "topic",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.topic }}"
+            },
+            {
+              "column": "aiMood",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.aiMood }}"
+            },
+            {
+              "column": "skillLevel",
+              "fieldValue": "={{ $('START: Receive User Profile').item.json.body.skillLevel }}"
+            },
+            {
+              "column": "lastUpdated",
+              "fieldValue": "=={{$now}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "DB: Update Existing User Profile",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -608,
+        48
+      ],
+      "id": "9b605ac6-9823-4e30-b178-9bae1c2af200",
+      "credentials": {
+        "googleApi": {
+          "id": "lPK9f2Rnh0I0aAYm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo",
+          "mode": "list",
+          "cachedResultName": "Language Translation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "userId",
+              "lookupValue": "={{ $json.body.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "DB: Check if User Exists",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        -1056,
+        160
+      ],
+      "id": "fb09ec5d-6157-4e39-b973-bd5811764e75",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "lPK9f2Rnh0I0aAYm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-tutor-onboarding",
+        "options": {}
+      },
+      "name": "START: Receive User Profile",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        160
+      ],
+      "webhookId": "webhook-onboarding-12345",
+      "id": "b820d941-9706-4add-b32c-a4e4776999a1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "IF: User Found?": {
+      "main": [
+        [
+          {
+            "node": "DB: Update Existing User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DB: Create New User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Success Response": {
+      "main": [
+        [
+          {
+            "node": "END: Respond to User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Create New User Profile": {
+      "main": [
+        [
+          {
+            "node": "Set Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Update Existing User Profile": {
+      "main": [
+        [
+          {
+            "node": "Set Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Check if User Exists": {
+      "main": [
+        [
+          {
+            "node": "IF: User Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "START: Receive User Profile": {
+      "main": [
+        [
+          {
+            "node": "DB: Check if User Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2a327f51-3951-4243-a7d6-6cbdf651d062",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "278d82df4b4da8c513e2d38a4ca3141b680efe6433731f0546b0a6a97152fdc2"
+  },
+  "id": "BHbYlsT0wXdjnbdC",
+  "tags": []
+}

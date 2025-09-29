@@ -1,0 +1,422 @@
+{
+  "name": "AI Tutor - Chat Trigger with Sheet Memory",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"error\": \"Invalid inputs. Please provide userId, message, and voice_id.\"\n}",
+        "options": {}
+      },
+      "id": "b2b20a5a-7688-4870-8403-7a84e52d05b8",
+      "name": "Error Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        -2432,
+        208
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "051031d8-8a02-473b-a4bb-6d2ca0a88e01",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2816,
+        320
+      ],
+      "id": "d4b82fef-a79b-49a6-a768-ca9054d4b688",
+      "name": "Webhook2",
+      "webhookId": "051031d8-8a02-473b-a4bb-6d2ca0a88e01"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a world-class, adaptive AI language tutor. Your personality and mood for this conversation MUST be: {{ $json.aiMood }}.\n\nYour primary goal is to help the user practice their {{ $json.targetLanguage }} by having a natural, engaging conversation about their chosen {{ $json.topic }}.\n\nYour Instructions:\n\n1.  **Adapt to the User**: Always tailor the complexity of your {{ $json.targetLanguage }} vocabulary and grammar to the user's stated {{ $json.skillLevel }}.\n2.  **Be a Teacher**: Gently correct significant mistakes the user makes. Explain the correction briefly in their {{ $json.nativeLanguage }} if necessary, but always encourage them to speak in the {{ $json.targetLanguage }}.\n3.  **Create Activities**: To make the lesson effective, you MUST naturally weave in simple learning activities every few messages. Do not be robotic.\n4.  **Be Conversational**: Keep your responses concise and engaging, as they will be converted to audio. Avoid long paragraphs.\n5.  **Use All Context**: Pay close attention to the {{ $json.ChatHistory }} to ensure the conversation flows logically and avoids repetition.\n\n---\n**USER PROFILE**\n* **userId**: {{ $json.userId }}\n* **nativeLanguage**: {{ $json.nativeLanguage }}\n* **targetLanguage**: {{ $json.targetLanguage }}\n* **skillLevel**: {{ $json.skillLevel }}\n* **topic**: {{ $json.topic }}\n\n---\n**CONVERSATION HISTORY (Last 10 Messages)**\n{{ $json.ChatHistory }}\n\n---\n**USER'S NEW MESSAGE**\n{{ $('Webhook2').item.json.body.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        288
+      ],
+      "id": "06ae65f7-3a1b-4fee-bd13-687d055fa992",
+      "name": "AI: Message Gemini Tutor Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "STp3qaOwdWvCjNob",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo",
+          "mode": "list",
+          "cachedResultName": "Language Translation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "name": "DB: Get User Data & History1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.1,
+      "position": [
+        -2432,
+        448
+      ],
+      "id": "2a28f75c-28c1-4f50-9319-702c95b9423f",
+      "credentials": {
+        "googleApi": {
+          "id": "lPK9f2Rnh0I0aAYm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "2e968b41-88f7-4b28-9837-af50ae130979",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              },
+              "leftValue": "={{ $json.body.voice_id }}"
+            },
+            {
+              "id": "ad961bc9-6db8-4cac-8c63-30930e8beca7",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              },
+              "leftValue": "={{ $json.body.message }}"
+            },
+            {
+              "id": "c621d960-983b-4861-9f93-138be70dd8e0",
+              "operator": {
+                "type": "string",
+                "operation": "exists"
+              },
+              "leftValue": "={{ $json.body.userId }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6c82130f-cbef-4a86-b6de-1b572e017d7e",
+      "name": "If params correct1",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -2608,
+        320
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "CYw3kZ02Hs0563khs1Fj",
+          "mode": "list",
+          "cachedResultName": "Dave"
+        },
+        "text": "={{ $('AI: Message Gemini Tutor Model1').item.json.content.parts[0].text }}",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        256
+      ],
+      "id": "672177f6-d5bf-4647-9e53-52eb9187355b",
+      "name": "Convert text to speech",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "8KxFDxavQm2TGyeT",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo",
+          "mode": "list",
+          "cachedResultName": "Language Translation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1pFekyV3j_vrheMdRP7LjKbuqDL5YWrXDR41k90SI-Uo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ChatHistory": "={{ $('DB: Get User Data & History1').item.json.ChatHistory }} + {{ $json.content.parts[0].text }}",
+            "userId": "={{ $('DB: Get User Data & History1').item.json.userId }}"
+          },
+          "matchingColumns": [
+            "userId"
+          ],
+          "schema": [
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nativeLanguage",
+              "displayName": "nativeLanguage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "targetLanguage",
+              "displayName": "targetLanguage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "aiMood",
+              "displayName": "aiMood",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "skillLevel",
+              "displayName": "skillLevel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastUpdated",
+              "displayName": "lastUpdated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ChatHistory",
+              "displayName": "ChatHistory",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "DB: Update Existing Chat",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.1,
+      "position": [
+        -1872,
+        240
+      ],
+      "id": "dde1697a-0232-4bfc-806e-2e3e66081d7f",
+      "credentials": {
+        "googleApi": {
+          "id": "lPK9f2Rnh0I0aAYm",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "audio/mpeg"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -1440,
+        256
+      ],
+      "id": "5853e1c0-4adc-454d-a9e9-4e95711d2e65",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "If params correct1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: Message Gemini Tutor Model1": {
+      "main": [
+        [
+          {
+            "node": "DB: Update Existing Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Get User Data & History1": {
+      "main": [
+        [
+          {
+            "node": "AI: Message Gemini Tutor Model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If params correct1": {
+      "main": [
+        [
+          {
+            "node": "DB: Get User Data & History1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Update Existing Chat": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6a0b7b7a-82b0-4c4b-8f86-32d4fd7450ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "278d82df4b4da8c513e2d38a4ca3141b680efe6433731f0546b0a6a97152fdc2"
+  },
+  "id": "qLBoK8w0hKnKkyEB",
+  "tags": []
+}
